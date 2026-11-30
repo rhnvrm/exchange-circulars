@@ -6,7 +6,7 @@ guid: https://www.rbi.org.in/scripts/NotificationUser.aspx?Id=13764&Mode=0
 processing:
   attempts: 1
   content_hash: ''
-  processed_at: '2026-11-29T20:08:38.650195'
+  processed_at: '2026-11-30T02:32:16.708694'
   processor_version: '2.0'
   stage: ai_failed
   status: failed
