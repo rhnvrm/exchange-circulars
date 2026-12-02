@@ -11,6 +11,10 @@ jobs:
     runs-on: ubuntu-22.04
     container:
       image: catthehacker/ubuntu:act-22.04
+    defaults:
+      run:
+        # Container jobs otherwise use sh, which does not support pipefail.
+        shell: bash
     strategy:
       fail-fast: false
       matrix:

@@ -38,6 +38,10 @@ on:
 jobs:
   backfill:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        # Backfill scripts require Bash arrays, mapfile, and pipefail.
+        shell: bash
     permissions:
       contents: write
 
