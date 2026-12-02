@@ -51,13 +51,28 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Download Nix installer for Gitea
+        if: github.server_url != 'https://github.com'
+        id: nix-installer
+        run: |
+          # Bypass the unreachable Actions cache while fetching the installer.
+          installer="$RUNNER_TEMP/nix-installer"
+          curl --fail --location --retry 3 --connect-timeout 15 --max-time 180 \
+            "https://install.determinate.systems/nix-installer/stable/$(uname -m)-linux" \
+            --output "$installer"
+          chmod +x "$installer"
+          echo "path=$installer" >> "$GITHUB_OUTPUT"
+
       - name: Install Nix
         uses: DeterminateSystems/nix-installer-action@v23
         with:
           # Preserve upstream Nix; newer installer actions default to Determinate Nix.
           determinate: false
+          source-binary: ${{ steps.nix-installer.outputs.path }}
 
       - name: Setup Nix cache
+        # Temporarily skip the failing cache integration on Gitea.
+        if: github.server_url == 'https://github.com'
         uses: DeterminateSystems/magic-nix-cache-action@v8
 
       - name: Select failed circular IDs
