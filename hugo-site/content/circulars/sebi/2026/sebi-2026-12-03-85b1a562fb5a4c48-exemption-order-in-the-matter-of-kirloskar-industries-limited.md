@@ -7,9 +7,9 @@ pdf_url: https://www.sebi.gov.in/sebi_data/attachdocs/dec-2026/exemption_order_k
 processing:
   attempts: 1
   content_hash: ''
-  processed_at: '2026-12-03T12:45:56.881100'
+  processed_at: '2026-12-03T13:11:24.944643'
   processor_version: '2.0'
-  stage: download_failed
+  stage: ai_failed
   status: failed
 published_date: '2026-12-03T00:00:00+05:30'
 rss_url: https://www.sebi.gov.in/sebi_data/attachdocs/dec-2026/exemption_order_kil.pdf
