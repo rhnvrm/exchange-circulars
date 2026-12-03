@@ -14,10 +14,10 @@ log_to_file = true  # Set to false for CI/CD to output to console only
 log_to_console = true  # Whether to also output to console (in addition to file)
 
 # Concurrency limits
-max_concurrent_items = 5
+max_concurrent_items = 8
 max_concurrent_sources = 3
 max_concurrent_gemini_calls = 6
-max_concurrent_downloads = 3
+max_concurrent_downloads = 4
 
 [rss_feeds]
 # RSS feed URLs for each source

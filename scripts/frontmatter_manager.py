@@ -24,6 +24,9 @@ class FrontmatterManager:
         # Thread-safe file operations
         self._file_locks = {}
         self._locks_lock = threading.Lock()
+        self._index_lock = threading.RLock()
+        self._processing_indexes = {}
+        self._indexed_file_ids = {}
     
     def _log(self, message: str, level: str = "INFO", item_id: str = None):
         """Helper method for consistent logging"""
@@ -60,6 +63,7 @@ class FrontmatterManager:
             
             # Atomic move to final location
             tmp_path.replace(file_path)
+            self._refresh_indexed_file(file_path, frontmatter.loads(content))
             return True
             
         except Exception as e:
@@ -188,6 +192,7 @@ class FrontmatterManager:
             # Write updated file
             with open(file_path, 'w', encoding='utf-8') as f:
                 f.write(frontmatter.dumps(post))
+            self._refresh_indexed_file(file_path, post)
             
             return True
             
@@ -221,9 +226,49 @@ class FrontmatterManager:
         
         return matching_files
     
+    def _refresh_indexed_file(self, file_path: Path, post) -> None:
+        """Update loaded indexes after a file is written, including ID changes."""
+        file_path = Path(file_path).resolve()
+        with self._index_lock:
+            for source, index in self._processing_indexes.items():
+                file_ids = self._indexed_file_ids[source]
+                previous_id = file_ids.pop(file_path, None)
+                if previous_id is not None:
+                    index[previous_id].discard(file_path)
+                circular_id = post.metadata.get('circular_id')
+                root = self.content_dir / source if source else self.content_dir
+                if circular_id and file_path.is_relative_to(root) and (
+                    source is None or post.metadata.get('source') == source
+                ):
+                    index.setdefault(circular_id, set()).add(file_path)
+                    file_ids[file_path] = circular_id
+
+    def _processed_candidates(self, circular_id: str, source: str = None):
+        """Scan each source once; keep only paths so status reads stay current."""
+        with self._index_lock:
+            if source not in self._processing_indexes:
+                root = self.content_dir
+                if source:
+                    root = (root / source).resolve()
+                    if not root.is_relative_to(self.content_dir):
+                        raise ValueError('Source is outside content directory')
+                index = {}
+                file_ids = {}
+                for file_path in root.rglob('*.md'):
+                    post = self.read_content_file(file_path)
+                    if post is None or (source and post.metadata.get('source') != source):
+                        continue
+                    item_id = post.metadata.get('circular_id')
+                    if item_id:
+                        index.setdefault(item_id, set()).add(file_path)
+                        file_ids[file_path] = item_id
+                self._processing_indexes[source] = index
+                self._indexed_file_ids[source] = file_ids
+            return tuple(self._processing_indexes[source].get(circular_id, ()))
+
     def is_processed(self, circular_id: str, source: str = None) -> bool:
-        """Check if circular has already been processed"""
-        for file_path in self.content_dir.rglob("*.md"):
+        """Check current state using a source-specific circular ID index."""
+        for file_path in self._processed_candidates(circular_id, source):
             post = self.read_content_file(file_path)
             if post and post.metadata.get('circular_id') == circular_id:
                 if source and post.metadata.get('source') != source:

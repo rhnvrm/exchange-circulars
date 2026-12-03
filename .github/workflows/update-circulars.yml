@@ -17,6 +17,8 @@ jobs:
         shell: bash
     strategy:
       fail-fast: false
+      # The runner must also have capacity >= 3 to execute jobs concurrently.
+      max-parallel: 3
       matrix:
         source: [nse, bse, sebi, rbi, msei, mcx, indiainx]
     concurrency:

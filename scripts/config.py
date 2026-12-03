@@ -22,10 +22,10 @@ def load_config() -> Dict[str, Any]:
             "gemini_delay": 3.0,
             "timeout": 300,
             "debug": False,
-            "max_concurrent_items": 5,
+            "max_concurrent_items": 8,
             "max_concurrent_sources": 3,
             "max_concurrent_gemini_calls": 6,
-            "max_concurrent_downloads": 3
+            "max_concurrent_downloads": 4
         },
         "api": {
             "gemini_api_key": "",
