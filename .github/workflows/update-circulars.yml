@@ -8,7 +8,7 @@ on:
 jobs:
   update:
     name: Update ${{ matrix.source }} circulars
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     container:
       image: catthehacker/ubuntu:act-22.04
     defaults:
