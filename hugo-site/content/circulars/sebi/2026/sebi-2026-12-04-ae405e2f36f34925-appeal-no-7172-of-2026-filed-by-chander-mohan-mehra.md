@@ -7,7 +7,7 @@ pdf_url: https://www.sebi.gov.in/enforcement/orders/dec-2026/appeal-no-7172-of-2
 processing:
   attempts: 1
   content_hash: ''
-  processed_at: '2026-12-07T07:07:20.894584'
+  processed_at: '2026-12-07T07:37:07.837428'
   processor_version: '2.0'
   stage: download_failed
   status: failed
