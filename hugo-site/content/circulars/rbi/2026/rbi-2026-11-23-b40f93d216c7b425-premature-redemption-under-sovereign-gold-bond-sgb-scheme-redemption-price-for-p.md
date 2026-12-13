@@ -6,10 +6,10 @@ guid: https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64030
 processing:
   attempts: 1
   content_hash: ''
-  processed_at: '2026-12-13T02:35:29.118836'
+  processed_at: '2026-12-13T14:06:05.445423'
   processor_version: '2.0'
-  stage: ai_processing
-  status: processing
+  stage: ai_failed
+  status: failed
 published_date: '2026-11-23T18:10:00+05:30'
 rss_url: https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64030
 source: rbi
