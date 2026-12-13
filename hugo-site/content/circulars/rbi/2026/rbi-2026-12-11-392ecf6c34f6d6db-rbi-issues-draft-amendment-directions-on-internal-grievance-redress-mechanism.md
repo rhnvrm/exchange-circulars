@@ -1,0 +1,19 @@
+---
+circular_id: 392ecf6c34f6d6db
+draft: true
+feed_type: press-release
+guid: http://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64187
+processing:
+  attempts: 1
+  content_hash: ''
+  processed_at: '2026-12-13T05:36:40.330311'
+  processor_version: '2.0'
+  stage: ai_failed
+  status: failed
+published_date: '2026-12-11T17:55:00+05:30'
+rss_url: http://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64187
+source: rbi
+title: RBI issues Draft Amendment Directions on ‘Internal Grievance Redress Mechanism’
+---
+
+Processing in progress...
