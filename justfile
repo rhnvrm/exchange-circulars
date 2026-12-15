@@ -21,12 +21,12 @@ regenerate *args:
 # Start Go development server (port 9999 by default to avoid conflicts)
 serve:
     @echo "🌐 Starting Go development server on :9999..."
-    ADDR=:9999 BASE_URL=http://localhost:9999 go run cmd/server/main.go
+    ADDR=:9999 BASE_URL=http://localhost:9999 go run ./cmd/server
 
 # Build Go server binary for production
 build:
     @echo "🏗️ Building Go server binary..."
-    go build -o server.bin cmd/server/main.go
+    go build -o server.bin ./cmd/server
     @echo "✅ Binary created: server.bin"
 
 # Essential Utilities
@@ -105,28 +105,6 @@ normalize-tags:
     @echo "🔄 Normalizing tags only..."
     cd scripts && uv run run_normalization.py --tags-only
 
-# Docker Commands
-
-# Start Typesense container
-typesense-up:
-    @echo "🐳 Starting Typesense container..."
-    docker-compose up -d
-    @echo "✅ Typesense running on localhost:8108"
-
-# Stop Typesense container
-typesense-down:
-    @echo "🛑 Stopping Typesense container..."
-    docker-compose down
-
-# View Typesense logs
-typesense-logs:
-    docker-compose logs -f typesense
-
-# Run Go server with Typesense
-serve-with-search:
-    @echo "🌐 Starting Go server with Typesense search on :9999..."
-    ADDR=:9999 BASE_URL=http://localhost:9999 TYPESENSE_API_KEY=exchange-circulars-dev-key TYPESENSE_HOST=localhost:8108 go run cmd/server/main.go
-
 # UAT Deployment Commands
 # Environment variables required (set in .env.local):
 # - S3_ENDPOINT: MinIO/S3 endpoint URL
@@ -173,7 +151,7 @@ _check-uat-env:
 build-uat:
     @echo "🏗️ Building UAT binary..."
     mkdir -p bin
-    CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w -extldflags '-static' -X 'main.buildString={{buildstr}}'" -o bin/circulars.bin cmd/server/main.go
+    CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w -extldflags '-static' -X 'main.buildString={{buildstr}}'" -o bin/circulars.bin ./cmd/server
     @echo "✅ Binary created: bin/circulars.bin"
 
 # Upload binary to S3/MinIO
@@ -204,4 +182,4 @@ serve-with-git-sync:
     SYNC_INTERVAL="@every 5m" \
     ADDR=:9999 \
     BASE_URL=http://localhost:9999 \
-    go run cmd/server/main.go
+    go run ./cmd/server

@@ -1,48 +1,23 @@
-# Go Server for exchangecirculars.com
+# Go server for exchangecirculars.com
 
-## Status: MVP Complete ✓
+The Go server loads the Markdown archive at startup, builds metadata indexes and renders Markdown with Goldmark. It serves pages through Go templates and provides [full-text search](search-setup.md) through embedded Bleve.
 
-A lightweight Go server that replaces Hugo with lazy markdown rendering and caching.
+## Local development
 
-## What's Implemented
+Run `just serve` at port 9999, or use `just build` followed by `./server.bin` at port 8080. Templates and static assets are embedded, so restart with a fresh build after editing them.
 
-### ✓ Core Features
-- **Content Loading**: Frontmatter parsing for 14K+ markdown files
-- **Index Building**: Fast startup with lightweight index (<5 seconds)
-- **Markdown Rendering**: Goldmark with GFM support
-- **HTTP Routes**: Home, source lists, single circular pages
-- **Lazy Loading**: Content loaded on-demand, not at startup
+## Routes
 
-### ✓ Routes Available
-```
-GET /                              Home page (recent circulars)
-GET /circulars/{source}/           NSE/BSE/SEBI/RBI/MSEI/India INX filtered lists
-GET /circulars/{source}/{year}/{slug}/  Single circular detail
-GET /health                        Health check endpoint
-```
-
-### ⏳ Not Yet Implemented
-- RSS feeds (custom `circular:` namespace)
-- Typesense search integration
-- Proper Hugo template porting (currently using inline HTML)
-- Pagination UI
-- Taxonomy pages (tags, stocks)
-
-## Quick Start
-
-```bash
-# Build the server
-just server-build
-
-# Run the server
-./server.bin
-
-# Or build and run directly
-just server
-
-# Test it
-curl http://localhost:8080/health
-```
+| Path | Purpose |
+| --- | --- |
+| `/`, `/circulars/`, `/search` | Searchable register |
+| `/circulars/{source}/` | Register scoped to an exchange or regulator |
+| `/stocks/`, `/tags/` | Directories with links into the register |
+| `/circulars/{source}/{year}/{slug}/` | Full circular detail |
+| `/preview/{id}` | HTML fragment for expanded rows |
+| `/api/search` | JSON results and contextual counts |
+| `/feed.xml` | RSS with the same query filters |
+| `/health` | Indexed count and build information |
 
 ## Published Docker image
 
@@ -74,97 +49,15 @@ The image excludes the circular dataset. Mount a content directory to run it:
 docker run --rm -p 8080:8080 \
   -e BASE_URL=http://localhost:8080 \
   -v "$PWD/hugo-site/content:/data/content:ro" \
-  ghcr.io/rhnvrm/exchange-circulars:1.0.0
+  -v exchange-search:/data/search \
+  ghcr.io/rhnvrm/exchange-circulars:latest
 ```
 
-The mounted files must be readable by the image's non-root `app` user. For
+The mounted files must be readable by the image's non-root `app` user. The search directory must be writable by the same user. For
 anonymous pulls, set the package visibility to public in its GitHub package
-settings after the first publish; otherwise authenticate with `docker login ghcr.io`.
+settings after the first publish. Otherwise authenticate with `docker login ghcr.io`.
 
 For production, set `BASE_URL=https://exchangecirculars.com` so canonical URLs
 and feed links use the public domain.
 
-## Environment Variables
-
-```bash
-ADDR=:8080                          # Server address
-CONTENT_DIR=./hugo-site/content     # Content directory
-BASE_URL=http://localhost:8080      # Base URL
-```
-
-## Performance
-
-**Actual Results:**
-- Index build: ~2-5 seconds for 14,686 files
-- First page load: <500ms (uncached)
-- Subsequent loads: <50ms (cached in-memory)
-
-**vs Hugo:**
-- Hugo: 6+ minutes to build all pages
-- Go Server: No build time, instant startup
-
-## Project Structure
-
-```
-cmd/server/main.go                  # Entry point
-internal/
-  models/circular.go                # Data structures
-  content/
-    loader.go                       # Frontmatter parsing
-    index.go                        # Index building & querying
-  render/
-    markdown.go                     # Goldmark renderer
-static/css/style.css                # Copied from Hugo theme
-```
-
-## Next Steps
-
-To complete the migration:
-
-1. **RSS Feeds** - Port `hugo-site/themes/minimal/layouts/_default/rss.xml`
-2. **Templates** - Port HTML templates properly (currently inline)
-3. **Search** - Integrate Typesense for search functionality
-4. **Taxonomy Pages** - Implement /tags/ and /stocks/ routes
-5. **Testing** - Compare output with Hugo for parity
-
-## Development
-
-```bash
-# Watch mode (not implemented yet - manual restart needed)
-just server
-
-# Build binary
-just server-build
-
-# Run Hugo for comparison
-just serve
-```
-
-## Notes
-
-- CSS copied from Hugo theme (working)
-- Content directory is `hugo-site/content/` (unchanged)
-- Python processing pipeline unaffected
-- Hugo can remain for GitHub Pages if needed
-
-## Current Limitations
-
-1. Templates are inline HTML (needs proper porting)
-2. No Alpine.js interactive features yet
-3. No RSS feeds yet
-4. No search yet
-5. No proper pagination UI
-
-## Testing
-
-Try these URLs after starting the server:
-
-```
-http://localhost:8080/
-http://localhost:8080/circulars/nse/
-http://localhost:8080/circulars/bse/
-http://localhost:8080/circulars/nse/2025/[any-slug]/
-http://localhost:8080/health
-```
-
-Replace `[any-slug]` with an actual circular slug from the content directory.
+See [configuration](configuration.md) for environment variables.

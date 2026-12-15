@@ -2,6 +2,8 @@ package models
 
 import (
 	"fmt"
+	"net/url"
+	"path"
 	"strings"
 	"time"
 )
@@ -43,6 +45,8 @@ func (ft *FlexibleTime) UnmarshalYAML(unmarshal func(interface{}) error) error {
 type Circular struct {
 	// Core fields
 	CircularID  string `yaml:"circular_id"`
+	CircularNo  string `yaml:"circular_no"`
+	ISIN        string `yaml:"securities_isin"`
 	Title       string `yaml:"title"`
 	Description string `yaml:"description"`
 
@@ -74,11 +78,13 @@ type Circular struct {
 	Processing ProcessingInfo `yaml:"processing"`
 
 	// Derived fields (not in frontmatter)
-	Slug        string
-	Year        int
-	FilePath    string
-	RawContent  string // Markdown body
-	HTMLContent string // Rendered HTML (cached)
+	Slug           string
+	Year           int
+	FilePath       string
+	KeyPoints      []string
+	ImportantDates []string
+	RawContent     string // Markdown body
+	HTMLContent    string // Rendered HTML (cached)
 }
 
 // ProcessingInfo contains pipeline metadata
@@ -143,4 +149,22 @@ func (c *Circular) HasContent() bool {
 
 func (c *CircularSummary) Permalink() string {
 	return fmt.Sprintf("/circulars/%s/%d/%s/", c.Source, c.Year, c.Slug)
+}
+
+// DocumentCode keeps the source filename distinct from an official circular number.
+func (c *Circular) DocumentCode() string {
+	u, err := url.Parse(c.PDFURL)
+	if err != nil {
+		return ""
+	}
+	name := path.Base(u.Path)
+	ext := path.Ext(name)
+	if !strings.EqualFold(ext, ".pdf") && !strings.EqualFold(ext, ".zip") {
+		return ""
+	}
+	code := strings.TrimSuffix(name, ext)
+	if len(code) > 45 || code == c.CircularNo || !strings.ContainsAny(code, "0123456789") {
+		return ""
+	}
+	return code
 }

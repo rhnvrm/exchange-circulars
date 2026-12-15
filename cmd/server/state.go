@@ -1,22 +1,18 @@
 package main
 
 import (
-	"log"
+	"fmt"
 	"sort"
+	"strings"
 
 	"github.com/rhnvrm/exchange-circulars/internal/content"
 	"github.com/rhnvrm/exchange-circulars/internal/models"
 	"github.com/rhnvrm/exchange-circulars/internal/render"
+	"github.com/rhnvrm/exchange-circulars/internal/search"
 )
 
-type taxonomyView struct {
-	TotalCount  int
-	TopByCount  []content.TaxonomyStat
-	TopByRecent []content.TaxonomyStat
-	AllItems    []content.TaxonomyStat
-}
-
 type appState struct {
+	search       *search.Index
 	index        *content.SiteIndex
 	circularByID map[string]*models.Circular
 	allCirculars []*models.Circular
@@ -32,17 +28,16 @@ func buildAppState(contentPath string, markdown *render.Markdown) (*appState, er
 		return nil, err
 	}
 
-	result := idx.Query(content.QueryOptions{PageSize: idx.TotalCount})
-	circularByID := make(map[string]*models.Circular, len(result.Items))
-	allCirculars := make([]*models.Circular, 0, len(result.Items))
+	circularByID := make(map[string]*models.Circular, len(idx.All))
+	allCirculars := make([]*models.Circular, 0, len(idx.All))
 
-	for _, summary := range result.Items {
+	for _, summary := range idx.All {
 		circular, err := loader.LoadFull(summary.FilePath)
 		if err != nil {
-			log.Printf("Warning: Failed to load circular %s into app state: %v", summary.CircularID, err)
-			continue
+			return nil, fmt.Errorf("load %s: %w", summary.CircularID, err)
 		}
 		if circular.RawContent != "" {
+			extractSections(circular)
 			circular.HTMLContent = markdown.Render(circular.RawContent)
 		}
 		circularByID[circular.CircularID] = circular
@@ -58,48 +53,63 @@ func buildAppState(contentPath string, markdown *render.Markdown) (*appState, er
 	}, nil
 }
 
-func (s *appState) queryCirculars(opts content.QueryOptions) (*content.QueryResult, []*models.Circular) {
-	result := s.index.Query(opts)
-	circulars := make([]*models.Circular, 0, len(result.Items))
-	for _, summary := range result.Items {
-		circular, ok := s.circularByID[summary.CircularID]
-		if !ok {
+func extractSections(c *models.Circular) {
+	var section *[]string
+	for line := range strings.SplitSeq(c.RawContent, "\n") {
+		line = strings.TrimSpace(line)
+		if strings.HasPrefix(line, "#") {
+			section = nil
+			switch strings.ToLower(strings.Trim(line, "# :*")) {
+			case "key points":
+				section = &c.KeyPoints
+			case "important dates":
+				section = &c.ImportantDates
+			}
 			continue
 		}
-		circulars = append(circulars, circular)
+		if section == nil || line == "" || len(*section) >= 5 {
+			continue
+		}
+		line = strings.TrimSpace(strings.TrimLeft(line, "-*• "))
+		line = strings.ReplaceAll(line, "**", "")
+		if line != "" && line != "N/A" && line != "None" {
+			*section = append(*section, line)
+		}
 	}
-	return result, circulars
 }
 
-func buildTaxonomyView(stats []content.TaxonomyStat) taxonomyView {
-	topByCount := make([]content.TaxonomyStat, len(stats))
-	copy(topByCount, stats)
-	sort.Slice(topByCount, func(i, j int) bool {
-		return topByCount[i].Count > topByCount[j].Count
-	})
-	if len(topByCount) > 20 {
-		topByCount = topByCount[:20]
+// Prefer matching symbols and specific topics over broad labels.
+func (s *appState) related(c *models.Circular) []*models.Circular {
+	scores := map[string]int{}
+	add := func(list []*models.CircularSummary, weight int) {
+		for _, other := range list[:min(len(list), 40)] {
+			if other.CircularID != c.CircularID {
+				scores[other.CircularID] += weight
+			}
+		}
 	}
-
-	topByRecent := make([]content.TaxonomyStat, len(stats))
-	copy(topByRecent, stats)
-	sort.Slice(topByRecent, func(i, j int) bool {
-		return topByRecent[i].LastUpdate.After(topByRecent[j].LastUpdate)
-	})
-	if len(topByRecent) > 20 {
-		topByRecent = topByRecent[:20]
+	for _, symbol := range c.Stocks {
+		add(s.index.ByStock[strings.ToLower(symbol)], 10)
 	}
-
-	allItems := make([]content.TaxonomyStat, len(stats))
-	copy(allItems, stats)
-	sort.Slice(allItems, func(i, j int) bool {
-		return allItems[i].Count > allItems[j].Count
-	})
-
-	return taxonomyView{
-		TotalCount:  len(stats),
-		TopByCount:  topByCount,
-		TopByRecent: topByRecent,
-		AllItems:    allItems,
+	for _, tag := range c.Tags {
+		list := s.index.ByTag[strings.ReplaceAll(strings.ToLower(tag), " ", "-")]
+		if len(list) < 1000 {
+			add(list, 1)
+		}
 	}
+	var items []*models.Circular
+	for id := range scores {
+		items = append(items, s.circularByID[id])
+	}
+	sort.Slice(items, func(i, j int) bool {
+		a, b := items[i], items[j]
+		if scores[a.CircularID] != scores[b.CircularID] {
+			return scores[a.CircularID] > scores[b.CircularID]
+		}
+		if a.Date.Equal(b.Date.Time) {
+			return a.CircularID < b.CircularID
+		}
+		return a.Date.After(b.Date.Time)
+	})
+	return items[:min(3, len(items))]
 }

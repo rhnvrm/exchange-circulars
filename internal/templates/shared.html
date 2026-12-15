@@ -1,0 +1,34 @@
+{{define "head"}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} | Exchange Circulars</title>
+<link rel="icon" type="image/svg+xml" href="/css/exchange.svg">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="alternate" type="application/rss+xml" title="{{if .FeedTitle}}{{.FeedTitle}}{{else}}Exchange Circulars{{end}}" href="{{if .FeedURL}}{{.FeedURL}}{{else}}/feed.xml{{end}}">
+{{if .Path}}<link rel="canonical" href="{{.BaseURL}}{{.Path}}">{{end}}
+{{end}}
+
+{{define "page-error"}}
+<!doctype html>
+<html lang="en">
+<head>{{template "head" .}}<meta name="robots" content="noindex"></head>
+<body>
+ {{template "nav" .}}
+ <main class="workspace error-page">
+   <div class="error-code">Error {{.Code}}</div>
+   <h1>{{.Title}}</h1>
+   <p>{{.Message}}</p>
+   <div class="actions"><a href="/">Browse notices</a><a href="/stocks/">Find a stock</a><a href="/tags/">Browse tags</a></div>
+ </main>
+ {{template "footer" .}}
+</body>
+</html>
+{{end}}
+
+{{define "pages"}}
+{{if .Pages}}
+<nav class="paging" id="pages" aria-label="Results pages">
+  {{range .Pages}}{{if .Disabled}}<span>…</span>{{else}}<a {{if $.Directory}}data-directory{{else}}data-register{{end}} href="{{.URL}}" aria-label="Page {{.Label}}" {{if .Selected}}aria-current="page"{{end}}>{{.Label}}</a>{{end}}{{end}}
+</nav>
+{{end}}
+{{end}}

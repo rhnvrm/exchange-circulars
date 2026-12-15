@@ -1,0 +1,28 @@
+{{define "sources"}}
+ <a href="/circulars/nse/" {{if eq .Path "/circulars/nse/"}}aria-current="page"{{end}}>NSE</a>
+ <a href="/circulars/bse/" {{if eq .Path "/circulars/bse/"}}aria-current="page"{{end}}>BSE</a>
+ <a href="/circulars/sebi/" {{if eq .Path "/circulars/sebi/"}}aria-current="page"{{end}}>SEBI</a>
+ <a href="/circulars/rbi/" {{if eq .Path "/circulars/rbi/"}}aria-current="page"{{end}}>RBI</a>
+ <a href="/circulars/msei/" {{if eq .Path "/circulars/msei/"}}aria-current="page"{{end}}>MSEI</a>
+ <a href="/circulars/mcx/" {{if eq .Path "/circulars/mcx/"}}aria-current="page"{{end}}>MCX</a>
+ <a href="/circulars/indiainx/" {{if eq .Path "/circulars/indiainx/"}}aria-current="page"{{end}}>India INX</a>
+{{end}}
+
+{{define "footer"}}
+<footer id="footer" class="colophon">
+  <div class="imprint">
+    <a href="/" class="signature">Exchange <em>Circulars</em></a>
+    <nav aria-label="Footer">
+      <a href="/feeds/" {{if eq .Path "/feeds/"}}aria-current="page"{{end}}>RSS feeds</a>
+      <a href="https://github.com/rhnvrm/exchange-circulars">GitHub ↗</a>
+      <a href="#top">Back to top ↑</a>
+    </nav>
+  </div>
+  <div class="credits">
+    <nav aria-label="Circulars by source">
+      <strong>Official sources</strong>
+      <div>{{template "sources" .}}</div>
+    </nav>
+  </div>
+</footer>
+{{end}}

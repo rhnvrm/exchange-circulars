@@ -17,12 +17,12 @@ import (
 type SiteIndex struct {
 	mu sync.RWMutex
 
-	All       []*models.CircularSummary            // Sorted by date desc
-	BySource  map[string][]*models.CircularSummary // nse, bse, sebi, rbi, msei, mcx, indiainx
-	ByTag     map[string][]*models.CircularSummary
-	ByStock   map[string][]*models.CircularSummary
-	ByPath    map[string]string // path key -> circular_id
-	ByID      map[string]*models.CircularSummary
+	All      []*models.CircularSummary            // Sorted by date desc
+	BySource map[string][]*models.CircularSummary // nse, bse, sebi, rbi, msei, mcx, indiainx
+	ByTag    map[string][]*models.CircularSummary
+	ByStock  map[string][]*models.CircularSummary
+	ByPath   map[string]string // path key -> circular_id
+	ByID     map[string]*models.CircularSummary
 
 	TagCounts   map[string]int
 	StockCounts map[string]int
@@ -85,8 +85,7 @@ func (b *Builder) Build() (*SiteIndex, error) {
 
 			summary, err := b.loader.LoadSummary(path)
 			if err != nil {
-				log.Printf("Warning: failed to load %s: %v", path, err)
-				return nil // Continue processing other files
+				return fmt.Errorf("load %s: %w", path, err)
 			}
 
 			// Skip drafts and non-published circulars
@@ -146,6 +145,9 @@ func (idx *SiteIndex) addCircular(c *models.CircularSummary) {
 func (idx *SiteIndex) sortAll() {
 	sortByDate := func(list []*models.CircularSummary) {
 		sort.Slice(list, func(i, j int) bool {
+			if list[i].Date.Equal(list[j].Date.Time) {
+				return list[i].CircularID < list[j].CircularID
+			}
 			return list[i].Date.Time.After(list[j].Date.Time)
 		})
 	}
@@ -162,75 +164,6 @@ func (idx *SiteIndex) sortAll() {
 
 	for _, list := range idx.ByStock {
 		sortByDate(list)
-	}
-}
-
-// Query options
-type QueryOptions struct {
-	Page     int
-	PageSize int
-	Source   string
-	Tag      string
-	Stock    string
-}
-
-// QueryResult holds paginated results
-type QueryResult struct {
-	Items      []*models.CircularSummary
-	Total      int
-	Page       int
-	PageSize   int
-	TotalPages int
-	HasPrev    bool
-	HasNext    bool
-}
-
-// Query performs a filtered and paginated query
-func (idx *SiteIndex) Query(opts QueryOptions) *QueryResult {
-	idx.mu.RLock()
-	defer idx.mu.RUnlock()
-
-	if opts.PageSize <= 0 {
-		opts.PageSize = 50 // Default
-	}
-	if opts.Page <= 0 {
-		opts.Page = 1
-	}
-
-	var items []*models.CircularSummary
-
-	// Select source list
-	if opts.Source != "" {
-		items = idx.BySource[opts.Source]
-	} else if opts.Tag != "" {
-		items = idx.ByTag[opts.Tag]
-	} else if opts.Stock != "" {
-		items = idx.ByStock[opts.Stock]
-	} else {
-		items = idx.All
-	}
-
-	total := len(items)
-	totalPages := (total + opts.PageSize - 1) / opts.PageSize
-
-	// Paginate
-	start := (opts.Page - 1) * opts.PageSize
-	end := start + opts.PageSize
-	if start > total {
-		start = total
-	}
-	if end > total {
-		end = total
-	}
-
-	return &QueryResult{
-		Items:      items[start:end],
-		Total:      total,
-		Page:       opts.Page,
-		PageSize:   opts.PageSize,
-		TotalPages: totalPages,
-		HasPrev:    opts.Page > 1,
-		HasNext:    opts.Page < totalPages,
 	}
 }
 

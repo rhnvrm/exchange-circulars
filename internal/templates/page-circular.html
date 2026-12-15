@@ -2,208 +2,60 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <title>{{if .Title}}{{.Title}} | {{end}}exchangecirculars.com</title>
-
+  {{template "head" .}}
   {{if .Circular.Description}}
   <meta name="description" content="{{.Circular.Description}}">
   {{end}}
-
-  <link rel="canonical" href="{{.BaseURL}}{{.Path}}">
-  <link rel="alternate" type="application/rss+xml" title="exchangecirculars.com" href="{{.BaseURL}}/feed.xml">
-  <link rel="stylesheet" href="/css/style.css">
-
-  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
 <body>
-  <header>
-    <div class="header-brand">
-      <a href="/" class="brand-link">exchangecirculars.com</a>
-      <span class="brand-tagline">NSE • BSE • SEBI • RBI • MSEI • MCX • India INX</span>
-    </div>
-    <nav class="header-nav">
-      <a href="/" class="nav-link">Recent</a>
-      <a href="/circulars/" class="nav-link">All</a>
-      <span class="nav-divider"></span>
-      <a href="/circulars/nse/" class="nav-link">NSE</a>
-      <a href="/circulars/bse/" class="nav-link">BSE</a>
-      <a href="/circulars/sebi/" class="nav-link">SEBI</a>
-      <a href="/circulars/rbi/" class="nav-link">RBI</a>
-      <a href="/circulars/msei/" class="nav-link">MSEI</a>
-      <a href="/circulars/mcx/" class="nav-link">MCX</a>
-      <a href="/circulars/indiainx/" class="nav-link">India INX</a>
-      <span class="nav-divider"></span>
-      <a href="/tags/" class="nav-link">Tags</a>
-      <a href="/stocks/" class="nav-link">Stocks</a>
-      <a href="/feeds/" class="nav-link">RSS</a>
-      <a href="/search" class="nav-link nav-search">Search</a>
-    </nav>
-  </header>
-
-  <main>
-
-<article>
-  <header class="article-header">
-    <h1>{{.Circular.Title}}</h1>
-    <div class="hstack article-dates">
-      <div class="date-item">
-        <span class="date-label">Published:</span>
-        <time datetime="{{formatDateTime .Circular.Date.Time}}" class="date-value">{{formatDateLong .Circular.Date.Time}}</time>
+  {{template "nav" .}}
+  <main class="workspace analysis-page">
+    {{with .Circular}}
+    <article>
+      <header class="notice-header">
+        <div class="notice-line">
+          <a href="/circulars/{{.Source}}/" class="source">{{venue .Source}}</a>
+          <time datetime="{{formatDateTime .Date.Time}}">{{.Date.Format "02 Jan 2006"}}</time>
+          {{with .Category}}<a href="/?category={{.}}">{{topic .}}</a>{{end}}
+          {{with .Impact}}<span class="impact"><i class="signal {{lower .}}" aria-hidden="true"></i>{{.}} impact</span>{{end}}
+        </div>
+        <h1>{{.Title}}</h1>
+        {{with .Description}}<p>{{.}}</p>{{end}}
+        <div class="actions">
+          {{with .PDFURL}}<a href="{{.}}" target="_blank" rel="noopener">Original {{if hasSuffix (lower .) ".zip"}}ZIP{{else if hasSuffix (lower .) ".pdf"}}PDF{{else}}document{{end}} ↗</a>{{end}}
+          {{if and .RSSURL (ne .RSSURL .PDFURL)}}<a href="{{.RSSURL}}" target="_blank" rel="noopener">Source ↗</a>{{end}}
+          <a href="{{$.Path}}">Permalink</a>
+        </div>
+        {{if hasSuffix (lower .PDFURL) ".pdf"}}
+        <details class="original"><summary>Preview PDF</summary>
+          <embed src="{{.PDFURL}}" type="application/pdf" width="100%" height="600" title="Original circular">
+        </details>
+        {{end}}
+      </header>
+      <div class="analysis-layout">
+        <div class="article-body">{{.HTMLContent | safeHTML}}</div>
+        <aside aria-label="Circular details">
+          {{with .Justification}}<section><h2>Why it matters</h2><p>{{.}}</p></section>{{end}}
+          <section>
+            <h2>Reference</h2>
+            <dl>
+              {{with .CircularNo}}<dt>Notice №</dt><dd>{{.}}</dd>{{end}}
+              {{with .DocumentCode}}<dt>File</dt><dd>{{.}}</dd>{{end}}
+              {{with .ISIN}}<dt>ISIN</dt><dd>{{.}}</dd>{{end}}
+              {{with .CircularID}}<dt>Circular ID</dt><dd>{{.}}</dd>{{end}}
+              {{with .Severity}}<dt>Severity</dt><dd>{{title .}}</dd>{{end}}
+              {{if not .Processing.ProcessedAt.IsZero}}<dt>Processed</dt><dd>{{.Processing.ProcessedAt.Format "02 Jan 2006"}}</dd>{{end}}
+            </dl>
+          </section>
+          {{with .Stocks}}<section><h2>Stocks</h2><div class="related">{{range .}}<a href="/stocks/{{lower .}}/">{{upper .}}</a>{{end}}</div></section>{{end}}
+          {{range tagGroups .Tags}}{{if .Tags}}<section><h2>{{.Label}}</h2><div class="related{{if .Curated}} topics{{end}}">{{template "tag-links" .}}</div></section>{{end}}{{end}}
+        </aside>
       </div>
-      {{if .Circular.Processing.ProcessedAt.Time.Year}}
-      <div class="date-item">
-        <span class="date-label">Processed:</span>
-        <time class="date-value">{{formatDateLong .Circular.Processing.ProcessedAt.Time}}</time>
-      </div>
-      {{end}}
-    </div>
-
-    <!-- Quick Tags -->
-    <div class="hstack article-quick-tags">
-      {{if .Circular.Source}}
-      <a href="/circulars/{{.Circular.Source}}/" class="badge source-badge">{{upper .Circular.Source}}</a>
-      {{end}}
-      {{if .Circular.Category}}
-      <span class="badge secondary category-badge">{{.Circular.Category}}</span>
-      {{end}}
-      {{range slice .Circular.Stocks 0 2}}
-      <a href="/stocks/{{.}}/" class="badge outline stock-badge">{{upper .}}</a>
-      {{end}}
-      {{range slice .Circular.Tags 0 2}}
-      <a href="/tags/{{.}}/" class="badge secondary">{{.}}</a>
-      {{end}}
-    </div>
-  </header>
-
-  <!-- PDF Embed Section -->
-  {{if .Circular.PDFURL}}
-  {{if hasSuffix .Circular.PDFURL ".pdf"}}
-  <div class="pdf-section">
-    <h2>PDF Document</h2>
-    <div class="pdf-container">
-      <embed src="{{.Circular.PDFURL}}" type="application/pdf" width="100%" height="600px" />
-      <p class="pdf-fallback">
-        <a href="{{.Circular.PDFURL}}" target="_blank" class="simple-link">
-          If the PDF doesn't display, click here to view it in a new tab ↗
-        </a>
-      </p>
-    </div>
-  </div>
-  {{end}}
-  {{end}}
-
-  <!-- Main Content -->
-  <div class="article-body">
-  {{if .Circular.Description}}
-    <h2>Description</h2>
-    <p>{{.Circular.Description}}</p>
-  {{end}}
-
-  {{if .Circular.HTMLContent}}
-    {{.Circular.HTMLContent | safeHTML}}
-  {{end}}
-
-  {{if .Circular.Justification}}
-    <h2>Impact Justification</h2>
-    <p class="justification-text">{{.Circular.Justification}}</p>
-  {{end}}
-  </div>
-
-  <!-- Metadata Table -->
-  <article class="card metadata-section">
-    <table class="metadata-table">
-      <tbody>
-        {{if .Circular.Category}}
-        <tr>
-          <td class="metadata-label">Category</td>
-          <td class="metadata-value">
-            <span class="badge secondary category-badge">{{.Circular.Category}}</span>
-          </td>
-        </tr>
-        {{end}}
-
-        {{if .Circular.CircularID}}
-        <tr>
-          <td class="metadata-label">Circular ID</td>
-          <td class="metadata-value">
-            <code class="circular-id">{{.Circular.CircularID}}</code>
-          </td>
-        </tr>
-        {{end}}
-
-        {{if .Circular.Impact}}
-        <tr>
-          <td class="metadata-label">Impact</td>
-          <td class="metadata-value">
-            <span class="badge impact-{{lower .Circular.Impact}}">{{title .Circular.Impact}}</span>
-          </td>
-        </tr>
-        {{end}}
-
-        {{if .Circular.Severity}}
-        <tr>
-          <td class="metadata-label">Severity</td>
-          <td class="metadata-value">
-            <span class="badge severity-{{lower .Circular.Severity}}">{{title .Circular.Severity}}</span>
-          </td>
-        </tr>
-        {{end}}
-
-        {{if .Circular.Stocks}}
-        <tr>
-          <td class="metadata-label">Stocks</td>
-          <td class="metadata-value tag-cell">
-            {{range .Circular.Stocks}}
-            <a href="/stocks/{{.}}/" class="badge outline stock-badge">{{upper .}}</a>
-            {{end}}
-          </td>
-        </tr>
-        {{end}}
-
-        {{if .Circular.Tags}}
-        <tr>
-          <td class="metadata-label">Tags</td>
-          <td class="metadata-value tag-cell">
-            {{range .Circular.Tags}}
-            <a href="/tags/{{.}}/" class="badge secondary">{{.}}</a>
-            {{end}}
-          </td>
-        </tr>
-        {{end}}
-
-        <tr>
-          <td class="metadata-label">Source</td>
-          <td class="metadata-value">
-            {{if .Circular.Source}}
-            <a href="/circulars/{{.Circular.Source}}/" class="badge source-badge">{{upper .Circular.Source}}</a>
-            {{end}}
-          </td>
-        </tr>
-
-        <tr>
-          <td class="metadata-label">Links</td>
-          <td class="metadata-value">
-            {{if .Circular.PDFURL}}
-            <a href="{{.Circular.PDFURL}}" target="_blank" class="simple-link">PDF Document ↗</a>
-            {{end}}
-            {{if .Circular.RSSURL}}
-            <a href="{{.Circular.RSSURL}}" target="_blank" class="simple-link">Original Source ↗</a>
-            {{end}}
-            <a href="{{.BaseURL}}{{.Path}}" class="simple-link">Permalink</a>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </article>
-</article>
-
+    </article>
+    {{end}}
+    {{template "related" .}}
   </main>
-
-  <footer>
-    <p>&copy; 2025 exchangecirculars.com. Data sourced from NSE, BSE, SEBI, RBI, MSEI, MCX, and India INX official websites. <a href="https://github.com/rhnvrm/exchange-circulars">GitHub</a></p>
-  </footer>
+  {{template "footer" .}}
 </body>
 </html>
 {{end}}

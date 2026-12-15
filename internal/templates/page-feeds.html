@@ -2,156 +2,52 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <title>RSS Feeds | exchangecirculars.com</title>
-
-  <meta name="description" content="Subscribe to RSS feeds for stock market circulars from NSE, BSE, SEBI, RBI, MSEI, MCX, and India INX">
-
-  <link rel="canonical" href="{{.BaseURL}}/feeds/">
-  <link rel="alternate" type="application/rss+xml" title="exchangecirculars.com" href="{{.BaseURL}}/feed.xml">
-  <link rel="stylesheet" href="/css/style.css">
-
-  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  {{template "head" .}}
+  <meta name="description" content="Follow exchange circulars by source, stock, topic or search using RSS.">
+  <script defer src="/css/feeds.js"></script>
 </head>
 <body>
-  <header>
-    <div class="header-brand">
-      <a href="/" class="brand-link">exchangecirculars.com</a>
-      <span class="brand-tagline">NSE • BSE • SEBI • RBI • MSEI • MCX • India INX</span>
+  {{template "nav" .}}
+  <main class="workspace feeds">
+    <h1>RSS feeds</h1>
+    <p>Copy a feed URL into your RSS reader to follow the latest 50 matching notices. You can also select <strong>Subscribe</strong> beside the count in <a href="/">any search</a>.</p>
+    <section class="builder">
+      <h2>Build a feed</h2>
+      <form id="feed-builder" action="/feed.xml">
+        <div class="feed-fields">
+          <label>Keywords<input type="search" name="q" placeholder="Search circulars" maxlength="256"></label>
+          <label>Topics<select name="tag"><option value="">All topics</option>
+          {{range .Topics}}<optgroup label="{{.Name}}">{{range .Tags}}<option value="{{.}}">{{topic .}}</option>{{end}}</optgroup>{{end}}
+          </select></label>
+          <label>Stock<input name="stock" placeholder="Symbol or code"></label>
+          <label>Impact<select name="impact"><option value="">All impacts</option>{{range impacts}}<option value="{{.}}">{{title .}}</option>{{end}}</select></label>
+        </div>
+        <div class="feed-topics" aria-label="Required topics"></div>
+        <fieldset><legend>Sources</legend>{{range .Sources}}<label><input type="checkbox" name="source" value="{{.}}"> {{venue .}}</label>{{end}}
+          <button type="reset">Clear all</button>
+        </fieldset>
+        <div class="feed-output">
+          <div class="feed-url" hidden><input type="url" readonly aria-label="Custom RSS feed URL"><button type="button" data-copy>Copy URL</button></div>
+          <button type="submit">Open RSS ↗</button>
+          <a href="/" hidden>Preview notices</a>
+        </div>
+      </form>
+    </section>
+    <div class="feed-lists">
+      <section><h2>Selected feeds</h2>
+        {{range .Feeds}}<div class="feed-row"><a href="/{{.Query}}">{{.Label}}</a><a href="/feed.xml{{.Query}}" aria-label="{{.Label}} RSS">RSS ↗</a><button data-copy hidden type="button">Copy URL</button></div>{{end}}
+      </section>
+      <section><h2>By source</h2>
+        {{range .Sources}}<div class="feed-row"><a href="/circulars/{{.}}/">{{venue .}}</a><a href="/circulars/{{.}}/feed.xml" aria-label="{{venue .}} RSS">RSS ↗</a><button data-copy hidden type="button">Copy URL</button></div>{{end}}
+      </section>
     </div>
-    <nav class="header-nav">
-      <a href="/" class="nav-link">Recent</a>
-      <a href="/circulars/" class="nav-link">All</a>
-      <span class="nav-divider"></span>
-      <a href="/circulars/nse/" class="nav-link">NSE</a>
-      <a href="/circulars/bse/" class="nav-link">BSE</a>
-      <a href="/circulars/sebi/" class="nav-link">SEBI</a>
-      <a href="/circulars/rbi/" class="nav-link">RBI</a>
-      <a href="/circulars/msei/" class="nav-link">MSEI</a>
-      <a href="/circulars/mcx/" class="nav-link">MCX</a>
-      <a href="/circulars/indiainx/" class="nav-link">India INX</a>
-      <span class="nav-divider"></span>
-      <a href="/tags/" class="nav-link">Tags</a>
-      <a href="/stocks/" class="nav-link">Stocks</a>
-      <a href="/feeds/" class="nav-link active">RSS</a>
-      <a href="/search" class="nav-link nav-search">Search</a>
-    </nav>
-  </header>
-
-  <main>
-
-<section>
-  <header>
-    <h1>RSS Feeds</h1>
-    <p>Subscribe to any of these RSS feeds to stay updated on stock market circulars.</p>
-  </header>
-
-  <div class="feeds-section">
-    <h2>Main Feeds</h2>
-    <div class="table">
-    <table class="feeds-table">
-      <tbody>
-        <tr>
-          <td class="feed-name">All Circulars</td>
-          <td class="feed-description">All circulars from NSE, BSE, SEBI, RBI, MSEI, MCX, and India INX</td>
-          <td class="feed-link">
-            <a href="{{.BaseURL}}/feed.xml" class="simple-link">feed.xml</a>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    </div>
-  </div>
-
-  <div class="feeds-section">
-    <h2>By Source</h2>
-    <div class="table">
-    <table class="feeds-table">
-      <tbody>
-        <tr>
-          <td class="feed-name">NSE Circulars</td>
-          <td class="feed-description">Circulars from National Stock Exchange</td>
-          <td class="feed-link">
-            <a href="{{.BaseURL}}/circulars/nse/feed.xml" class="simple-link">nse/feed.xml</a>
-          </td>
-        </tr>
-        <tr>
-          <td class="feed-name">BSE Circulars</td>
-          <td class="feed-description">Circulars from Bombay Stock Exchange</td>
-          <td class="feed-link">
-            <a href="{{.BaseURL}}/circulars/bse/feed.xml" class="simple-link">bse/feed.xml</a>
-          </td>
-        </tr>
-        <tr>
-          <td class="feed-name">SEBI Circulars</td>
-          <td class="feed-description">Circulars from Securities and Exchange Board of India</td>
-          <td class="feed-link">
-            <a href="{{.BaseURL}}/circulars/sebi/feed.xml" class="simple-link">sebi/feed.xml</a>
-          </td>
-        </tr>
-        <tr>
-          <td class="feed-name">RBI Releases &amp; Notifications</td>
-          <td class="feed-description">Reserve Bank of India press releases and regulatory notifications</td>
-          <td class="feed-link">
-            <a href="{{.BaseURL}}/circulars/rbi/feed.xml" class="simple-link">rbi/feed.xml</a>
-          </td>
-        </tr>
-        <tr>
-          <td class="feed-name">MSEI Circulars</td>
-          <td class="feed-description">Circulars from Metropolitan Stock Exchange of India</td>
-          <td class="feed-link">
-            <a href="{{.BaseURL}}/circulars/msei/feed.xml" class="simple-link">msei/feed.xml</a>
-          </td>
-        </tr>
-        <tr>
-          <td class="feed-name">MCX Circulars</td>
-          <td class="feed-description">Circulars from Multi Commodity Exchange of India</td>
-          <td class="feed-link">
-            <a href="{{.BaseURL}}/circulars/mcx/feed.xml" class="simple-link">mcx/feed.xml</a>
-          </td>
-        </tr>
-        <tr>
-          <td class="feed-name">India INX Circulars</td>
-          <td class="feed-description">Circulars from India International Exchange (IFSC)</td>
-          <td class="feed-link">
-            <a href="{{.BaseURL}}/circulars/indiainx/feed.xml" class="simple-link">indiainx/feed.xml</a>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    </div>
-  </div>
-
-  <div class="feeds-section">
-    <h2>By Tag</h2>
-    <p>You can also subscribe to feeds for specific tags. The URL format is:</p>
-    <pre class="feed-format">{{.BaseURL}}/tags/{tag-name}/feed.xml</pre>
-    <p>For example: <a href="{{.BaseURL}}/tags/trading/feed.xml" class="simple-link">trading feed</a></p>
-  </div>
-
-  <div class="feeds-section">
-    <h2>RSS Feed Format</h2>
-    <p>All feeds follow the RSS 2.0 specification and include custom namespace elements for circular-specific metadata:</p>
-    <ul>
-      <li><code>circular:source</code> - Regulatory source (NSE, BSE, SEBI, RBI, MSEI, MCX, India INX)</li>
-      <li><code>circular:category</code> - Regulatory category</li>
-      <li><code>circular:impact</code> - Impact level</li>
-      <li><code>circular:severity</code> - Severity level</li>
-      <li><code>circular:id</code> - Unique circular ID</li>
-      <li><code>circular:pdfUrl</code> - Link to PDF document</li>
-      <li><code>circular:stock</code> - Related stock symbols</li>
-    </ul>
-  </div>
-
-</section>
-
+    <details class="feed-info"><summary>Feed format and filters</summary>
+      <p>These RSS 2.0 feeds include full analysis when available. Use <a href="/tags/">tags</a> and <a href="/stocks/">stocks</a> to find notices, then choose Subscribe. Multiple tags require all selected tags. Multiple sources include any selected source.</p>
+      <p>For example, <a href="/feed.xml?tag=mutual-fund&amp;tag=bandhan">Mutual Fund · Bandhan</a> includes notices with both tags.</p>
+      <p>Each item can include <code>circular:source</code>, <code>circular:category</code>, <code>circular:impact</code>, <code>circular:severity</code>, <code>circular:importance</code>, <code>circular:id</code>, <code>circular:pdfUrl</code> and repeated <code>circular:stock</code> fields.</p>
+    </details>
   </main>
-
-  <footer>
-    <p>&copy; 2025 exchangecirculars.com. Data sourced from NSE, BSE, SEBI, RBI, MSEI, MCX, and India INX official websites. <a href="https://github.com/rhnvrm/exchange-circulars">GitHub</a></p>
-  </footer>
+  {{template "footer" .}}
 </body>
 </html>
 {{end}}

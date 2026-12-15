@@ -26,6 +26,8 @@ WORKDIR /app
 
 COPY --from=builder /out/server /app/server
 
+RUN mkdir -p /data/search && chown app:app /data/search
+
 USER app
 
 EXPOSE 8080
@@ -33,9 +35,10 @@ EXPOSE 8080
 ENV ADDR=:8080 \
     BASE_URL=http://localhost:8080 \
     CONTENT_DIR=/data/content \
+    SEARCH_INDEX_DIR=/data/search \
     GIT_DATA_PATH=/data/git
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+HEALTHCHECK --start-period=90s --interval=30s --timeout=5s --retries=3 \
     CMD curl -fsS http://localhost:8080/health || exit 1
 
 ENTRYPOINT ["/app/server"]

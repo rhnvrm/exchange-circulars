@@ -6,7 +6,7 @@ Welcome to the exchangecirculars.com documentation. This directory contains comp
 
 - **[Server Guide](./server.md)** - Go server implementation and usage
 - **[Configuration](./configuration.md)** - Environment variables and settings
-- **[Search Setup](./search-setup.md)** - Typesense integration and search
+- **[Search Setup](./search-setup.md)** - embedded Bleve integration and search
 - **[Migration Roadmap](./migration-roadmap.md)** - Hugo → Go transition timeline
 - **[Development](./development.md)** - Development workflow and contributing
 - **[Implementation Notes](./implementation.md)** - Technical details and architecture
@@ -20,9 +20,9 @@ Welcome to the exchangecirculars.com documentation. This directory contains comp
 
 ### Features
 - RSS feeds with custom `circular:` namespace
-- Full-text search via Typesense
-- Fast Go server (2.87s startup vs 6min builds)
-- 14,683 circulars from NSE, BSE, SEBI
+- Full-text search with Bleve
+- Shared register with archive-wide filters and stable pagination
+- Stock and topic directories
 
 ### Migration Status
 See the complete [Migration Roadmap](./migration-roadmap.md) for the Hugo → Go server transition timeline and future enhancements.

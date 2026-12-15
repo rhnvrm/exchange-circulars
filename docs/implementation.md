@@ -1,3 +1,5 @@
+> Historical notes from the initial Go migration. See the [server guide](server.md) and [search setup](search-setup.md) for current behavior.
+
 # Go Server Implementation Summary
 
 ## Status: MVP Complete & Tested ✅

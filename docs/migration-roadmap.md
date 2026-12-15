@@ -1,3 +1,5 @@
+> Historical migration notes. The server now uses [embedded Bleve search](search-setup.md).
+
 # Migration Roadmap: Hugo → Go Server
 
 This document tracks the complete migration from Hugo static site generator to a Go web server, including completed work, current status, and future enhancements.

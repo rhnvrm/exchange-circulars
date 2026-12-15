@@ -1,0 +1,161 @@
+{{define "nav"}}
+<header class="mast" id="top">
+ <a class="brand" href="/"><img src="/css/exchange.svg" alt=""><span>Exchange <em>Circulars</em></span></a>
+ <nav aria-label="Browse notices">
+   {{if .Nav}}
+   <a data-register href="{{.Nav.all}}" {{if not .Filter.Sources}}aria-current="page"{{end}}>All notices</a>
+   {{range .Sources}}
+   <a data-register href="{{index $.Nav .}}" title="{{index $.Result.Sources .}} matching notices" {{if $.Filter.HasSource .}}aria-current="page"{{end}}>{{venue .}}</a>
+   {{end}}
+   {{else}}
+   <a href="/circulars/">All notices</a>{{template "sources" .}}
+   {{end}}
+   <a class="directory-link" href="/stocks/" {{if .IsStocks}}aria-current="page"{{end}}>Stocks</a>
+   <a href="/tags/" {{if eq .Path "/tags/"}}aria-current="page"{{end}}>Tags</a>
+ </nav>
+</header>
+{{end}}
+
+{{define "explorer"}}
+<!doctype html>
+<html lang="en">
+<head>
+  {{template "head" .}}
+  <script defer src="/css/register.js"></script>
+  <script defer src="/css/feeds.js"></script>
+</head>
+<body>
+<div id="archive">{{template "register" .}}</div>
+{{template "footer" .}}
+</body></html>
+{{end}}
+
+{{define "register"}}
+{{template "nav" .}}
+<main class="workspace register">
+ <h1 class="sr-only">{{.Title}}</h1>
+ {{$o:=.Filter}}{{$r:=.Result}}
+ <form method="get" action="/" id="filters" role="search">
+ {{if ne $o.Size 50}}<input type="hidden" name="per_page" value="{{$o.Size}}">{{end}}
+ <div class="tools">
+   <div class="querybox">
+    <div class="search">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+     <div class="query-editor"><div class="query-ink" aria-hidden="true"></div>
+     <textarea rows="1" name="q" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="Search all circulars" placeholder="Search circulars or symbols">{{$o.Text}}</textarea></div><kbd>/</kbd>
+    </div>
+    <div id="suggest" hidden><div id="suggest-label"></div><div id="choices" role="listbox" aria-label="Search filters"></div></div>
+   </div>
+   <div class="shortcuts" hidden>
+    <button type="button" data-key="topic">Topic</button>
+    <button type="button" data-key="impact">Impact</button>
+   </div>
+   <select name="tag" id="topic" multiple aria-label="Topics and tags">
+   {{range .Topics}}<optgroup label="{{.Name}}">{{range .Tags}}<option value="{{.}}" {{if $o.HasTag .}}selected{{end}}>{{topic .}} ({{index $r.Topics .}})</option>{{end}}</optgroup>{{end}}
+   </select>
+   <select name="impact" aria-label="Impact"><option value="">All impacts</option>
+   {{range impacts}}<option value="{{.}}" {{if eq $o.Impact .}}selected{{end}}>{{title .}} ({{index $r.Impacts .}})</option>{{end}}</select>
+   <select name="sort" aria-label="Order"><option value="">Newest</option>
+   {{range orders}}<option value="{{.Key}}" {{if eq $o.Sort .Key}}selected{{end}}>{{.Label}}</option>{{end}}</select>
+   <button type="button" id="more" aria-controls="advanced" aria-expanded="true" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h4m4 0h8M2 14h9m4 0h3"/><circle cx="8" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>Filters</button>
+ </div>
+ <div id="advanced">
+   <div class="criteria">
+   <label class="date-presets" hidden>Range · IST<select name="range" aria-label="Quick date range (IST)"></select></label>
+   <label>From <input name="from" type="date" value="{{$o.From}}"></label>
+   <label>To <input name="to" type="date" value="{{$o.To}}"></label>
+   <label>Stock <input name="stock" placeholder="Symbol" size="12" value="{{$o.Stock}}"></label>
+   <label>Category <select name="category" aria-label="Category"><option value="">All categories</option>
+   {{range $key,$count:=$r.Categories}}{{if $key}}<option value="{{$key}}" {{if eq $key $o.Category}}selected{{end}}>{{topic $key}} ({{$count}})</option>{{end}}{{end}}</select></label>
+   </div>
+   <div class="modes">
+   <label><input type="checkbox" name="exact" value="1" {{if $o.Exact}}checked{{end}}> Exact phrase</label>
+   <label><input type="checkbox" name="body" value="0" {{if $o.Metadata}}checked{{end}}> Exclude body</label>
+   </div>
+   <fieldset><legend>Sources</legend>{{range .Sources}}<label><input type="checkbox" name="source" value="{{.}}" {{if $o.HasSource .}}checked{{end}}> {{venue .}} ({{index $r.Sources .}})</label>{{end}}</fieldset>
+   <button type="submit">Apply filters</button>
+ </div>
+ </form>
+ <div class="register-summary">
+   <span id="shown" role="status">{{.TotalCount}}</span>
+   {{if .Active}}<a data-register id="reset" href="/">Clear all</a>{{end}}
+   <details class="subscription">
+     <summary aria-label="Subscribe to these results"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="4" cy="16" r="1.3" fill="currentColor"/><path d="M3 9a8 8 0 0 1 8 8M3 3a14 14 0 0 1 14 14"/></svg><span>Subscribe</span></summary>
+     <div class="feed-panel">
+       <strong>{{.FeedTitle}}</strong>
+       <p>Paste this URL into your RSS reader to follow the latest matching notices.</p>
+       <div class="feed-url"><input type="url" readonly aria-label="RSS feed URL" value="{{.BaseURL}}{{.FeedURL}}"><button type="button" data-copy hidden>Copy URL</button></div>
+       <div class="actions"><a class="subscribe" href="{{.FeedURL}}">Open RSS ↗</a><a href="/feeds/">Browse feeds</a></div>
+     </div>
+   </details>
+   {{if gt $r.TotalPages 1}}
+   <form action="{{.Path}}" aria-label="Jump to page" id="jump">
+     <noscript>{{range $key,$values:=.PageParams}}{{range $values}}<input type="hidden" name="{{$key}}" value="{{.}}">{{end}}{{end}}</noscript>
+     {{if gt $r.Page 1}}<a data-register href="{{.Prev}}" aria-label="Previous page">←</a>{{else}}<span aria-hidden="true">←</span>{{end}}
+     <label><span class="page-word">Page </span><input name="page" type="number" min="1" max="{{$r.TotalPages}}" value="{{$r.Page}}" required aria-label="Page number" enterkeyhint="go"> of {{$r.TotalPages}}</label>
+     {{if lt $r.Page $r.TotalPages}}<a data-register href="{{.Next}}" aria-label="Next page">→</a>{{else}}<span aria-hidden="true">→</span>{{end}}
+   </form>
+   {{end}}
+ </div>
+ {{if $r.Correction}}<div class="correction" role="status">Showing results for <a data-register href="{{.CorrectedURL}}"><strong>{{$r.Correction}}</strong></a>. <a data-register href="{{.LiteralURL}}">Search only for “{{$o.Text}}”</a></div>{{end}}
+ <div class="grid" data-page="{{$r.Page}}" data-first="{{.First}}" data-query="{{.Match.Text}}">
+ {{if .Circulars}}<div class="columns">
+   {{range columns}}<button type="button" data-sort="{{.Key}}">{{.Label}} <span>↕</span></button>{{end}}
+ </div>{{end}}
+ {{range .Circulars}}
+ <details class="row" data-id="{{.CircularID}}" data-category="{{.Category}}" data-impact="{{.Impact}}" data-source="{{.Source}}">
+  <summary>
+   <time>{{.Date.Format "02 Jan 2006"}}</time>
+   <a class="source" data-register href="{{index $.Nav .Source}}" title="Filter by {{venue .Source}}">{{venue .Source}}</a>
+   <span class="subject" title="{{.Title}}">{{.Title}}</span>
+   <span class="category">{{topic .Category}}</span>
+   <span class="impact"><i class="signal {{.Impact}}" aria-hidden="true"></i>{{.Impact}}</span>
+  </summary>
+  <div class="preview">
+   <h2>{{.Title}}</h2>
+   {{with excerpt . $.Match}}<p class="excerpt" hidden>{{.}}</p>{{end}}
+   <section class="brief"><h3>Summary</h3><p>{{.Description}}</p></section>
+   {{template "actions" .}}
+  </div>
+ </details>
+ {{else}}
+ <p class="empty-state" id="empty">{{if .TotalCount}}This page is outside the results. <a data-register href="{{.First}}">Go to the first page</a>{{else}}No matching notices. <a data-register href="/">Clear all</a>{{end}}</p>
+ {{end}}
+ </div>
+ {{template "pages" .}}
+
+</main>
+{{end}}
+
+{{define "actions"}}
+<section>
+ {{with .Justification}}<h3>Why it matters</h3><p>{{.}}</p>{{end}}
+ {{with .CircularNo}}<p>Notice № {{.}}</p>{{else}}{{with .DocumentCode}}<p>File · {{.}}</p>{{end}}{{end}}
+ <div class="actions">
+  {{with .PDFURL}}<a href="{{.}}">Original {{if hasSuffix (lower .) ".zip"}}ZIP{{else if hasSuffix (lower .) ".pdf"}}PDF{{else}}document{{end}} ↗</a>{{end}}
+  <a class="analysis" href="{{.Permalink}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h6"/></svg>Open full analysis</a>
+  {{if and .RSSURL (ne .RSSURL .PDFURL)}}<a href="{{.RSSURL}}" target="_blank" rel="noopener">Source ↗</a>{{end}}
+ </div>
+</section>
+{{end}}
+
+{{define "preview"}}
+{{with .Circular}}
+<section class="brief">
+ {{if .KeyPoints}}<h3>Key points</h3><ul>{{range slice .KeyPoints 0 3}}<li>{{.}}</li>{{end}}</ul>
+ {{else}}<h3>Summary</h3><p>{{.Description}}</p>{{end}}
+</section>
+{{template "actions" .}}
+{{with .ImportantDates}}<div class="related"><strong>Important dates</strong>{{range .}}<span>{{.}}</span>{{end}}</div>{{end}}
+{{with .Stocks}}<div class="related"><strong>Stocks</strong>{{range .}}<a href="/stocks/{{.}}/">{{upper .}}</a>{{end}}</div>{{end}}
+{{range tagGroups .Tags}}{{if .Tags}}<div class="related{{if .Curated}} topics{{end}}"><strong>{{.Label}}</strong>{{template "tag-links" .}}</div>{{end}}{{end}}
+{{end}}
+{{template "related" .}}
+{{end}}
+{{define "related"}}
+{{with .Related}}<section class="similar"><h3>Related circulars</h3>
+{{range .}}<a href="{{.Permalink}}"><time>{{.Date.Format "02 Jan 2006"}}</time> {{venue .Source}} · {{.Title}}</a>{{end}}
+</section>{{end}}
+{{end}}
+
+{{define "tag-links"}}{{range .Tags}}<a data-tag="{{.}}" href="/tags/{{.}}/">{{topic .}}</a>{{end}}{{end}}

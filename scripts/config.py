@@ -63,6 +63,9 @@ def load_config() -> Dict[str, Any]:
     if not config.get("prompts", {}).get("gemini_analysis"):
         raise ValueError("Missing required config: prompts.gemini_analysis")
     
+    guidance = (config_path.parent / "topics.txt").read_text(encoding="utf-8").strip()
+    prompts["gemini_analysis"] = prompts["gemini_analysis"].replace("$topic_guidance", guidance)
+
     # Environment variable overrides
     env_overrides = {
         "gemini_api_key": os.getenv("GEMINI_API_KEY", "") or os.getenv("GOOGLE_API_KEY", "") or os.getenv("CLAUDE_CODE_OAUTH_TOKEN", ""),

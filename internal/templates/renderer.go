@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/rhnvrm/exchange-circulars/config"
 )
 
 //go:embed *.html
@@ -19,7 +21,61 @@ type Renderer struct {
 
 // NewRenderer creates a new template renderer
 func NewRenderer() (*Renderer, error) {
+	type choiceGroup struct {
+		Label   string
+		Curated bool
+		Tags    []string
+	}
+	type choice struct{ Key, Label string }
+	columns := []choice{{"date", "Date"}, {"source", "Source"}, {"title", "Circular"}, {"category", "Category"}, {"impact", "Impact"}}
+	orders := []choice{{"oldest", "Oldest"}, {"relevant", "Relevant"}}
+	for _, c := range columns[1:] {
+		orders = append(orders, choice{c.Key, c.Label + " ↑"}, choice{"-" + c.Key, c.Label + " ↓"})
+	}
+	slug := func(s string) string { return strings.ReplaceAll(strings.ToLower(s), " ", "-") }
 	funcs := template.FuncMap{
+		"tagGroups": func(tags []string) []choiceGroup {
+			groups := []choiceGroup{{Label: "Topics", Curated: true}, {Label: "Tags"}}
+			seen := map[string]bool{}
+			for _, tag := range tags {
+				key := slug(tag)
+				if key == "" || seen[key] {
+					continue
+				}
+				seen[key] = true
+				i := 1
+				if config.IsTopic(key) {
+					i = 0
+				}
+				groups[i].Tags = append(groups[i].Tags, key)
+			}
+			return groups
+		},
+		"columns": func() []choice { return columns },
+		"orders":  func() []choice { return orders },
+		"impacts": func() []string { return []string{"high", "medium", "low"} },
+		"excerpt": previewExcerpt,
+		"slug":    slug,
+		"venue": func(s string) string {
+			if s == "indiainx" {
+				return "India INX"
+			}
+			return strings.ToUpper(s)
+		},
+		"topic": func(s string) string {
+			words := strings.Fields(strings.NewReplacer("-", " ", "_", " ").Replace(s))
+			for i, w := range words {
+				switch w {
+				case "ipo", "sip", "asm", "gsm", "esm", "amc", "etf", "isin", "kyc", "nse", "bse", "sebi", "rbi", "mcx", "fatf", "aml", "cft", "dprk", "nav", "mf", "ncd", "ucc":
+					words[i] = strings.ToUpper(w)
+				default:
+					if i == 0 {
+						words[i] = strings.Title(w)
+					}
+				}
+			}
+			return strings.Join(words, " ")
+		},
 		"formatDate": func(t time.Time) string {
 			return t.Format("02/01/06")
 		},

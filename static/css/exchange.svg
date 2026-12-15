@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" color="#214db0" viewBox="0 0 157 100" fill="#fafbf7" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-label="Rotary stencil duplicator" role="img">
+<defs>
+<pattern id="hatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(25)"><path d="M0 0V3"/></pattern>
+<pattern id="lines" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 0H3" stroke-width="1.3"/></pattern>
+</defs>
+<path d="M7 78L49 62H134L96 83H7Z" fill="url(#hatch)"/>
+<path d="M7 82H96L134 63V69L96 89H7Z" fill="currentColor"/>
+<path d="M75 36L90 4Q115 8 150 3L136 35Z"/>
+<path d="M90 11L82 30M94 10L86 30M101 12H139M99 16H137M97 20H122" stroke-width="1"/>
+<path d="M42 71V35H122L129 67L95 80H39Z" fill="url(#hatch)"/>
+<path d="M116 20H55C33 20 27 60 47 61H108Z" fill="url(#lines)"/>
+<path d="M42 27H104L99 35H38Z" stroke="none"/>
+<path d="M36 45H98V57H40Z" fill="currentColor"/>
+<ellipse cx="111" cy="40" rx="18" ry="21"/>
+<ellipse cx="111" cy="40" rx="14" ry="17" fill="url(#hatch)" stroke-width="4"/>
+<path d="M110 26V53M99 35L122 46M99 47L122 34" stroke-width="3"/>
+<path d="M101 75L106 40Q110 32 115 40L124 66Z"/>
+<circle cx="111" cy="41" r="5"/>
+<path d="M113 41L138 58L149 53" fill="none" stroke-width="4"/>
+<path d="M142 55L151 51" stroke-width="7" stroke-linecap="round"/>
+<path d="M31 52H95V63H31Z" fill="url(#lines)"/>
+<ellipse cx="95" cy="57.5" rx="5" ry="6"/>
+<path d="M34 59H89Q85 78 62 94L1 91Q23 80 34 59Z"/>
+<path d="M37 65H80M34 69H56M60 69H76M31 73H73M27 77H68M22 81H46" stroke-width="1.4"/>
+<path d="M56 85L65 83" stroke="#da4a23" stroke-width="3"/>
+</svg>

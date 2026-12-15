@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/rhnvrm/exchange-circulars/internal/content"
 	"github.com/rhnvrm/exchange-circulars/internal/models"
 )
 
@@ -77,19 +76,10 @@ type FeedOptions struct {
 	Description string
 	SelfLink    string
 	BaseURL     string
-	Source      string // Filter by source
-	Tag         string // Filter by tag
 }
 
 // GenerateRSSFeed generates and writes an RSS feed to the response
-func GenerateRSSFeed(w http.ResponseWriter, opts FeedOptions, idx *content.SiteIndex, circularByID map[string]*models.Circular) {
-	// Query circulars based on filter options
-	result := idx.Query(content.QueryOptions{
-		Source:   opts.Source,
-		Tag:      opts.Tag,
-		PageSize: 50, // 50 items per feed
-	})
-
+func GenerateRSSFeed(w http.ResponseWriter, opts FeedOptions, items []*models.Circular) {
 	// Build RSS structure
 	rss := RSS{
 		Version:  "2.0",
@@ -113,12 +103,7 @@ func GenerateRSSFeed(w http.ResponseWriter, opts FeedOptions, idx *content.SiteI
 	}
 
 	// Build items from query results
-	for _, summary := range result.Items {
-		circular, ok := circularByID[summary.CircularID]
-		if !ok {
-			continue
-		}
-
+	for _, circular := range items {
 		// Determine pubDate - prefer PublishedDate, fallback to Date
 		pubDate := circular.Date
 		if !circular.PublishedDate.Time.IsZero() {

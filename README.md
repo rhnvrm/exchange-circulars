@@ -39,7 +39,7 @@ Each circular is stored as a markdown file with YAML frontmatter containing sour
 ├── internal/               # Go server internals
 │   ├── content/           # Content loading and indexing
 │   ├── handlers/          # HTTP handlers (RSS, etc.)
-│   ├── search/            # Typesense search integration
+│   ├── search/            # embedded Bleve search integration
 │   └── templates/         # HTML templates
 ├── scripts/                # Python processing pipeline
 ├── config/                 # Configuration files
@@ -62,7 +62,7 @@ Complete documentation is available in the [`docs/`](./docs/) directory:
 
 - **[Server Guide](./docs/server.md)** - Running and deploying the Go server
 - **[Configuration](./docs/configuration.md)** - Environment variables and settings
-- **[Search Setup](./docs/search-setup.md)** - Setting up Typesense search
+- **[Search Setup](./docs/search-setup.md)** - Setting up embedded Bleve search
 - **[Migration Roadmap](./docs/migration-roadmap.md)** - Hugo → Go migration status
 - **[Development](./docs/development.md)** - Development workflow and contributing
 - **[Implementation Notes](./docs/implementation.md)** - Technical details and architecture
@@ -74,7 +74,6 @@ For a quick start, see the commands below.
 **Quick start:**
 ```bash
 just serve              # Start development server
-just serve-with-search  # Start server with Typesense search
 just build              # Build production binary
 ```
 

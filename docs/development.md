@@ -4,8 +4,7 @@ This guide covers local development workflow, code structure, and contribution g
 
 ## Prerequisites
 
-- Go 1.21 or later
-- Docker (optional, for Typesense search)
+- Go 1.25.4 or later
 - Git
 
 ## Development Setup
@@ -37,30 +36,17 @@ Install dependencies manually:
 just serve
 
 # Or run directly
-go run cmd/server/main.go
+go run ./cmd/server
 ```
 
-### With Search
-
-```bash
-# Start Typesense container
-just typesense-up
-
-# Start server with search enabled
-just serve-with-search
-
-# Stop Typesense when done
-just typesense-down
-```
+Search is built into the server. See [search setup](search-setup.md).
 
 ### Custom Configuration
 
 ```bash
 # Run on custom port
-ADDR=:3000 BASE_URL=http://localhost:3000 go run cmd/server/main.go
+ADDR=:3000 BASE_URL=http://localhost:3000 go run ./cmd/server
 
-# Disable auto-indexing
-TYPESENSE_AUTO_INDEX=false just serve-with-search
 ```
 
 See [Configuration](./configuration.md) for all environment variables.
@@ -72,7 +58,7 @@ See [Configuration](./configuration.md) for all environment variables.
 just build
 
 # Or directly
-go build -o server.bin cmd/server/main.go
+go build -o server.bin ./cmd/server
 
 # Run binary
 ./server.bin
@@ -97,13 +83,11 @@ exchange-circulars/
 │   ├── render/               # Rendering utilities
 │   │   └── markdown.go       # Markdown to HTML
 │   ├── search/               # Search integration
-│   │   └── typesense.go      # Typesense client
+│   │   └── index.go          # Bleve index
 │   └── templates/            # HTML templates
 │       ├── renderer.go       # Template engine
-│       ├── page-home.html    # Home page
-│       ├── page-source.html  # Source listings
 │       ├── page-circular.html # Circular detail
-│       └── page-search.html  # Search page
+│       └── explorer.html     # Unified register
 ├── static/
 │   └── css/
 │       └── style.css         # Stylesheet
@@ -136,17 +120,15 @@ r.Get("/new-route", func(w http.ResponseWriter, r *http.Request) {
 
 1. Create new template file in `internal/templates/page-*.html`
 2. Use existing CSS classes from `static/css/style.css`
-3. Include Alpine.js directives if needed for interactivity
+3. Register interactions live in `static/css/register.js`.
 
-### Modifying Search
+### Modifying search
 
-1. Update schema in `internal/search/typesense.go` if needed
-2. Modify indexing logic in `EnsureIndexed()` method
-3. Test with Docker: `just typesense-up && just serve-with-search`
+The index schema lives in `internal/search/index.go`. Bump the schema version when changing tokenization or field mappings. Run `go test ./...` to exercise search, pagination, feeds and the register.
 
 ## Testing
 
-Currently manual testing is performed. Future work will add automated tests.
+Run the Go test suite, then check the browser interactions below.
 
 ### Manual Testing Checklist
 
@@ -154,7 +136,7 @@ Currently manual testing is performed. Future work will add automated tests.
 - [ ] Source listings work (`/circulars/nse/`, `/circulars/bse/`, `/circulars/sebi/`, `/circulars/rbi/`, `/circulars/msei/`, `/circulars/indiainx/`)
 - [ ] Individual circular pages render
 - [ ] RSS feeds are valid XML (`/feed.xml`, `/circulars/nse/feed.xml`)
-- [ ] Search works (if Typesense is running)
+- [ ] Search works
 - [ ] Health check responds (`/health`)
 
 ## Running the Pipeline
@@ -182,11 +164,8 @@ Run `just` to see all available commands:
 ```bash
 just                    # List all commands
 just serve              # Start development server
-just serve-with-search  # Start with Typesense search
 just build              # Build production binary
 just pipeline           # Run RSS scraping pipeline
-just typesense-up       # Start Typesense container
-just typesense-down     # Stop Typesense container
 just clean              # Clean build artifacts
 just deps               # Check dependencies
 ```
@@ -226,25 +205,12 @@ Use conventional commits:
 ADDR=:3000 just serve
 ```
 
-### Typesense Connection Failed
-
-```bash
-# Check if container is running
-docker ps | grep typesense
-
-# Start container
-just typesense-up
-
-# View logs
-just typesense-logs
-```
-
 ### Template Errors
 
 Templates are embedded at compile time. After modifying templates:
 ```bash
 # Rebuild to pick up changes
-go build -o server.bin cmd/server/main.go
+go build -o server.bin ./cmd/server
 ```
 
 ### Content Not Loading
@@ -252,7 +218,7 @@ go build -o server.bin cmd/server/main.go
 Check that `CONTENT_DIR` points to the correct location:
 ```bash
 # Default location
-CONTENT_DIR=./hugo-site/content go run cmd/server/main.go
+CONTENT_DIR=./hugo-site/content go run ./cmd/server
 ```
 
 ## Getting Help
