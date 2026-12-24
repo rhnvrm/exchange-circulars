@@ -1,0 +1,377 @@
+---
+category: trading
+circular_id: 7a20ab64a817ba0e
+date: '2026-12-24'
+description: NSE circular detailing the Reversal Trade Cancellation Mechanism (RTCM)
+  list of securities for January 2027.
+draft: false
+feed_type: ''
+guid: https://nsearchives.nseindia.com/content/circulars/SURV78216.zip
+impact: medium
+impact_ranking: medium
+importance_ranking: medium
+justification: Provides the list of securities subject to the Reversal Trade Cancellation
+  Mechanism (RTCM) for January 2027.
+pdf_url: https://nsearchives.nseindia.com/content/circulars/SURV78216.zip
+processing:
+  attempts: 1
+  content_hash: 31e9b51fe5d48374
+  processed_at: '2026-12-24T14:06:11.827597'
+  processor_version: '2.0'
+  stage: completed
+  status: published
+published_date: '2026-12-24T00:00:00+05:30'
+rss_url: https://nsearchives.nseindia.com/content/circulars/SURV78216.zip
+severity: medium
+source: nse
+stocks:
+- 20MICRONS
+- 21STCENMGM
+- 3BBLACKBIO
+- 3IINFOLTD
+- 3PLAND
+- 5PAISA
+- ABINFRA
+- ABMKNO
+- ACSTECH
+- AGUL
+- AKCAPIT
+- A2ZINFRA
+- AAATECH
+- AAKAAR
+- AAKASH
+- AAREYDRUGS
+- AARNAV
+- AARON
+- AARTECH
+- AARTISURF
+- AARVI
+- AASTHA
+- AATMAJ
+- ABAN
+- ABANSENT
+- AFSL
+- ABCIND
+- ABH
+- ABHAPOWER
+- AILIMITED
+- ABMINTLLTD
+- ABSMARINE
+- ACCELYA
+- ACCENTMIC
+- ACCORD
+- ACCPL
+- ACCURACY
+- ACEINTEG
+- ACETEC
+- ACEVECTOR
+- ADDIND
+- ADFFOODS
+- ADISOFT
+- BIRLAMONEY
+- ADOR
+- ADROITIND
+- ADROITINFO
+- ADVAIT
+- ADVANCE
+- ADVENZYMES
+- ADVANIHOTR
+- ADVENTHTL
+- ADVIKCA
+- RAMBHAJO
+- AEROENTER
+- AERONEU
+- AERON
+- AESTHETIK
+- AFFORDABLE
+- AGARIND
+- AGARWALTUF
+- AGASTYAEN
+- AGNI
+- AGRITECH
+- AGROPHOS
+- AGSTRA
+- AHLADA
+- AHLUCONT
+- AIMTRON
+- GOLDTECH
+- AIRAN
+- AIROLAM
+- AJAXENGG
+- AJMERA
+- AJOONI
+- AKANKSHA
+- AKASH
+- AKG
+- AKI
+- AKIKO
+- AFIL
+- AKSHOPTFBR
+- AKSHAR
+- AKSHARCHEM
+- ALANKIT
+- ALBERTDAVD
+- ALCODIS
+- ALEMBICLTD
+- ALFREDHE
+- ALICON
+- ALKALI
+- ALLETEC
+- ALLTIME
+- AGL
+- ALLCARGO
+- ATL
+- ALLDIGI
+- ADSL
+- ALMONDZ
+- ALOKINDS
+- ALPA
+- ALPEXSOLAR
+- ALPHAGEO
+- ALPINETEX
+- ALUFLUOR
+- ALUWIND
+- AMAL
+- AMANTA
+- AMARJOTHI
+- AMBAAUTO
+- AMBALALSA
+- AMBANIORGO
+- AMBICAAGAR
+- AMBIKCO
+- AMDIND
+- AMEYA
+- AMNPLST
+- AEROPLANE
+- AMJLAND
+- AMRUTANJAN
+- ANAWIL
+- AMCL
+- ACL
+- ANDHRAPAP
+- ANDHRSUGAR
+- ANDREWYU
+- AISL
+- ANIKINDS
+- APCL
+- ANKITMETAL
+- AHCL
+- ANLON
+- ANMOL
+- ANNAPURNA
+- ANNU
+- ANONDITA
+- ANSALBU
+- ANSALAPI
+- ANTGRAPHIC
+- ANTELOPUS
+- AWHCL
+- ANUHPHR
+- ANYA
+- APCOTEXIND
+- APEXECO
+- APEX
+- APOLLOPIPE
+- APOLSINHOT
+- APOORVA
+- APRAMEYA
+- APSISAERO
+- APTECHT
+- AQYLON
+- ARABIAN
+- ARCIIL
+- ADL
+- ARCHIDPLY
+- ARCHIES
+- ARCL
+- ARDEE
+- ARFIN
+- ARHAM
+- ARIES
+- ARIHANTCAP
+- ARIHANT
+- ARIHANTSUP
+- ARISTO
+- ARKADE
+- ARMANFIN
+- ARMEE
+- ARMOUR
+- AROGRANITE
+- ARROWGREEN
+- ARSHIYA
+- ARTNIRMAN
+- AEPL
+- ARUNAYA
+- ARVEE
+- ARVINDPORT
+- ARVSMART
+- ARYAMAN
+- ASAHISONG
+- ASHALOG
+- AGOL
+- ASHIANA
+- ASHIKAG
+- ASHIMASYN
+- ASHOKAMET
+- ASHUTOSH
+- ASHWINI
+- ASIANENE
+- ASIANTILES
+- AHLEAST
+- ASIANHOTNR
+- AHLWEST
+- ASTAR
+- ASIANTNE
+- ASPINWALL
+- ASPIRE
+- ASSAMENT
+- ARCIL
+- ASALCBR
+- ASTEC
+- ASTRON
+- ATALREAL
+- ATAM
+- ATCENERGY
+- ATLANTAELE
+- ATLANTAA
+- ATLASCYCLE
+- ATMASTCO
+- ATULAUTO
+- AUGMONT
+- AURIONPRO
+- AUROIMPEX
+- AURUM
+- AURUS
+- AUSOMENT
+- AUSTENG
+- APS
+- AUTOIND
+- ACGL
+- AUTOAXLES
+- ASAL
+- AVADHSUGAR
+- AVANA
+- AVANCE
+- CCAVENUE
+- AVG
+- AVIANSH
+- AVIENCE
+- ASMS
+- AVONMORE
+- AVPINFRA
+- AVROIND
+- AVTNPL
+- AWFIS
+- AXIOMGAS
+- AXISCADES
+- AXITA
+- AXTEL
+- AYE
+- AYMSYNTEX
+- AZADIND
+- BNALTD
+- BBTCL
+- BAGFILMS
+- BLKASHYAP
+- STYLEBAAZA
+- BABAFP
+- BAFNAPH
+- BAHETI
+- BAIDFIN
+- BAJAJELEC
+- BAJAJHCARE
+- BAJAJST
+- BAJEL
+- BALPHARMA
+- BALAJIPHOS
+- BALAJITELE
+- BALAXI
+- BALKRISHNA
+- BLIL
+- BANARBEADS
+- BANG
+- BANKA
+- BASML
+- BANARISUG
+- BANSALWIRE
+- BANSWRAS
+- BVCL
+- BARFLEX
+- BASILIC
+- BATLIBOI
+- BAWEJA
+- BCLIND
+- BCPL
+- BEACON
+- BEARDSELL
+- BEDMUTHA
+- BEEKAY
+- BELDING
+- BELLACASA
+- BLAL
+- BENARAS
+- BMISL
+- BENGALASM
+- BESTAGRO
+- BETA
+- BEWLTD
+- BFINVEST
+- BFUTILITIE
+- BGRENERGY
+- BHADORA
+- BHAGERIA
+- BHAGCHEM
+- BHAGYANGR
+- BHANDARI
+- BHARATGEAR
+- BPLPHARMA
+- BHARATRAS
+- BRNL
+- BHARATSE
+- BHARATWIRE
+- BGLOBAL
+- BIL
+- BTTL
+- BIGBLOC
+- BIKEWO
+- BILVYAPAR
+- BI
+- BIMETAL
+- BMLL
+- BIOFILCHEM
+- BIOPOL
+- BIRLACABLE
+- BIRLAPREC
+tags:
+- surveillance
+- reversal-trade-cancellation-mechanism
+- rtcm
+- trade-for-trade
+title: Reversal Trade Cancellation Mechanism (RTCM)
+---
+
+## Summary
+
+National Stock Exchange of India Limited (NSE) has released the circular regarding the Reversal Trade Cancellation Mechanism (RTCM) applicable for January 2027, listing securities subject to surveillance and trade cancellation mechanisms.
+
+## Key Points
+
+- Lists numerous securities subjected to the Reversal Trade Cancellation Mechanism (RTCM).
+- Aimed at maintaining market integrity and preventing fraudulent or reversal trade practices in stock options and futures.
+- Provides trading members with the official list of scrips covered under the mechanism for January 2027.
+
+## Regulatory Changes
+
+Enforcement of surveillance measures through the Reversal Trade Cancellation Mechanism for identified scrips.
+
+## Compliance Requirements
+
+Trading members must take note of the listed securities and ensure compliance with surveillance and trading guidelines regarding reversal trades.
+
+## Important Dates
+
+- Effective for January 2027.
+
+## Impact Assessment
+
+Trading in the specified scrips is subject to surveillance monitoring under the Reversal Trade Cancellation Mechanism to prevent abnormal price/volume variations.
