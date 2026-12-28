@@ -6,7 +6,7 @@ guid: https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=64252
 processing:
   attempts: 1
   content_hash: ''
-  processed_at: '2026-12-28T02:05:09.228217'
+  processed_at: '2026-12-28T09:36:20.942392'
   processor_version: '2.0'
   stage: ai_failed
   status: failed
